@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>满分数学 · 高中数学可视化精讲（150分冲刺）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-only" id="btn-open-drawer" aria-label="打开课程目录" title="课程目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="15" y2="18"></line>
+          </svg>
+        </button>
+        <a class="brand" href="#syllabus" id="brand-home">
+          <span class="brand-mark" aria-hidden="true">∫</span>
+          <span class="brand-text">
+            <span class="brand-title">满分数学</span>
+            <span class="brand-sub">高中数学图解精讲 · 冲刺 150</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <button class="nav-pill" data-view="syllabus">课程目录</button>
+        <button class="nav-pill is-active" data-view="lesson">精讲课堂</button>
+        <button class="nav-pill" data-view="lab">自由函数画板</button>
+        <button class="nav-pill" data-view="mistakes">错题本 <span class="nav-badge" id="nav-mistake-badge" hidden>0</span></button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="score-chip" id="header-progress-chip" title="已完成课程与小测掌握度">
+          <span class="score-chip-label">已掌握</span>
+          <strong class="score-chip-val" id="header-mastered-count">0/18</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- 移动端抽屉遮罩 -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <!-- 主体布局：左侧目录 + 右侧学习区 -->
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" aria-label="每节课列表">
+        <div class="sidebar-header">
+          <div class="sidebar-title-row">
+            <h2>18 讲满分体系</h2>
+            <button class="icon-btn mobile-only" id="btn-close-drawer" aria-label="关闭目录">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="sidebar-search">
+            <input type="search" id="sidebar-search-input" placeholder="搜知识点：如 导数、对勾、离心率..." autocomplete="off" />
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-meta">
+              <span>学习进度</span>
+              <span id="sidebar-progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-list" id="sidebar-lesson-list"></div>
+      </aside>
+
+      <main class="main-stage" id="main-stage">
+        <!-- 视图 1：课程总览与每节课列表 -->
+        <section class="view-section" id="view-syllabus" hidden>
+          <div class="syllabus-hero">
+            <div class="hero-content">
+              <h1>把抽象公式画出来，把每一步踩分点写明白</h1>
+              <p class="hero-desc">
+                覆盖中国高中数学 18 大核心高考专题（函数、三角、数列、不等式、圆锥曲线、导数压轴、立体几何与概率统计）。每节课配有<strong>手势可交互可视化图像</strong>、<strong>无跳步满分板书</strong>、<strong>阅卷踩分点</strong>与<strong>自动错题本</strong>，手机上就能啃透冲刺 150 分。
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" id="btn-continue-study">开始第 1 讲：二次函数与三个二次</button>
+                <button class="btn btn-secondary" id="btn-goto-lab">打开自由函数画板</button>
+              </div>
+            </div>
+            <div class="hero-score-panel">
+              <div class="score-ring-box">
+                <div class="score-number" id="syllabus-mastery-score">0</div>
+                <div class="score-caption">已攻克课时（共 18 讲）</div>
+              </div>
+              <div class="hero-tips">
+                <div class="tip-row"><span class="dot dot-cobalt"></span>先拖参数看图像变化，建立直觉</div>
+                <div class="tip-row"><span class="dot dot-teal"></span>再跟逐步板书推演，不跳任何一步</div>
+                <div class="tip-row"><span class="dot dot-red"></span>最后盯紧红笔陷阱，完成满分小测</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="module-filter-bar" id="module-filter-bar">
+            <button class="filter-chip is-active" data-module="all">全部 18 讲</button>
+            <button class="filter-chip" data-module="基础函数">模块一：函数根基</button>
+            <button class="filter-chip" data-module="三角变换">模块二：三角与解三角形</button>
+            <button class="filter-chip" data-module="数列不等式">模块三：数列与不等式</button>
+            <button class="filter-chip" data-module="解析与导数">模块四：解析几何与导数压轴</button>
+            <button class="filter-chip" data-module="立体与概率">模块五：向量、立体与概率统计</button>
+          </div>
+
+          <div class="syllabus-grid" id="syllabus-grid"></div>
+        </section>
+
+        <!-- 视图 2：单节精讲课堂 -->
+        <section class="view-section" id="view-lesson">
+          <div class="lesson-breadcrumb">
+            <button class="link-btn" id="btn-back-syllabus">← 全部课程列表</button>
+            <span class="lesson-module-badge" id="lesson-module-badge">模块一</span>
+          </div>
+
+          <header class="lesson-header">
+            <div class="lesson-title-block">
+              <div class="lesson-num-row">
+                <span class="lesson-index-tag" id="lesson-index-tag">第 01 讲</span>
+                <span class="lesson-meta-tag" id="lesson-grade-tag">高一必修一</span>
+                <span class="lesson-meta-tag weight-tag" id="lesson-weight-tag">高考权重 15-20 分</span>
+              </div>
+              <h1 id="lesson-title">加载中...</h1>
+              <p class="lesson-goal" id="lesson-goal"></p>
+            </div>
+            <div class="lesson-header-actions">
+              <button class="btn btn-outline-teal" id="btn-toggle-mastered">标记本讲已掌握</button>
+            </div>
+          </header>
+
+          <!-- 交互式函数可视化核心面板 -->
+          <section class="study-block viz-block" id="lesson-viz-section">
+            <div class="block-header">
+              <div>
+                <h2>可视化函数实验室</h2>
+                <p class="block-sub" id="viz-subtitle">拖动下方滑块或在坐标系中直接滑动手指观察图像与数值变化</p>
+              </div>
+              <div class="viz-toolbar">
+                <button class="mini-btn" id="btn-viz-reset" title="恢复默认参数">重置图像</button>
+              </div>
+            </div>
+
+            <div class="viz-formula-bar">
+              <div class="viz-formula-live" id="viz-formula-live"></div>
+              <div class="viz-presets" id="viz-presets"></div>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="lesson-canvas" aria-label="交互式函数图像画布"></canvas>
+              <div class="canvas-hud" id="viz-hud"></div>
+              <div class="canvas-hint" id="viz-touch-hint">手指左右滑动可追踪曲线上任意点坐标</div>
+            </div>
+
+            <div class="viz-readout-strip" id="viz-readouts"></div>
+
+            <div class="viz-controls-grid" id="viz-controls"></div>
+
+            <div class="viz-insight-box" id="viz-insight"></div>
+          </section>
+
+          <!-- 模块一：底层直觉 -->
+          <section class="study-block" id="lesson-intuition-section">
+            <div class="block-header">
+              <h2>一、看懂本质：为什么公式长这样？</h2>
+            </div>
+            <div class="intuition-content" id="lesson-intuition"></div>
+          </section>
+
+          <!-- 模块二：核心公式与二级结论 -->
+          <section class="study-block" id="lesson-formulas-section">
+            <div class="block-header">
+              <h2>二、满分必备公式与高频结论</h2>
+            </div>
+            <div class="formula-grid" id="lesson-formulas"></div>
+          </section>
+
+          <!-- 模块三：满分母题逐步精讲 -->
+          <section class="study-block" id="lesson-examples-section">
+            <div class="block-header">
+              <div>
+                <h2>三、高考母题满分拆解（无跳步详写）</h2>
+                <p class="block-sub">每一步标明「思路意图」与「阅卷踩分点」，可逐条展开跟着手算</p>
+              </div>
+              <button class="mini-btn" id="btn-expand-all-steps">展开全部步骤</button>
+            </div>
+            <div id="lesson-examples"></div>
+          </section>
+
+          <!-- 模块四：红笔易错警示 -->
+          <section class="study-block trap-block" id="lesson-traps-section">
+            <div class="block-header">
+              <h2>四、红笔批注：135 分到 150 分的避坑清单</h2>
+            </div>
+            <div class="trap-list" id="lesson-traps"></div>
+          </section>
+
+          <!-- 模块五：满分通关小测 -->
+          <section class="study-block quiz-block" id="lesson-quiz-section">
+            <div class="block-header">
+              <div>
+                <h2>五、本讲满分通关自测</h2>
+                <p class="block-sub">做完立即核对逐行解析，全对即自动点亮本讲掌握勋章</p>
+              </div>
+            </div>
+            <div id="lesson-quiz"></div>
+          </section>
+
+          <!-- 课末上一讲/下一讲导航 -->
+          <nav class="lesson-footer-nav" aria-label="课程切换">
+            <button class="btn btn-secondary" id="btn-prev-lesson">← 上一讲</button>
+            <button class="btn btn-primary" id="btn-next-lesson">下一讲 →</button>
+          </nav>
+        </section>
+
+        <!-- 视图 3：自由函数画板 -->
+        <section class="view-section" id="view-lab" hidden>
+          <header class="lab-header">
+            <h1>自由函数画板</h1>
+            <p>把作业或模拟卷上的任意函数输进来，支持双曲线对比、自动求导数图像、查零点与极值，手机上直接缩放拖点。</p>
+          </header>
+
+          <div class="lab-panel">
+            <div class="lab-input-group">
+              <label class="lab-eq-row">
+                <span class="eq-badge eq-f">f(x) =</span>
+                <input type="text" id="lab-fx-input" value="x^3 - 3*a*x + b" placeholder="例如：x^3 - 3*a*x 或 ln(x)/x" spellcheck="false" />
+              </label>
+              <label class="lab-eq-row">
+                <span class="eq-badge eq-g">g(x) =</span>
+                <input type="text" id="lab-gx-input" value="0" placeholder="可选第二条函数，如：2*x - 1（留空不画）" spellcheck="false" />
+              </label>
+              <div class="lab-error" id="lab-error" hidden></div>
+            </div>
+
+            <div class="lab-quick-row">
+              <span class="quick-label">高中高频函数一键填入：</span>
+              <div class="quick-chips" id="lab-quick-chips">
+                <button class="chip-btn" data-fx="x + a/x" data-gx="0" data-a="4" data-b="0">对勾函数 x+a/x</button>
+                <button class="chip-btn" data-fx="ln(x)/x" data-gx="a" data-a="0.2" data-b="0">ln(x)/x 与 y=a</button>
+                <button class="chip-btn" data-fx="exp(x) - a*x - 1" data-gx="0" data-a="1" data-b="0">切线放缩 e^x-ax-1</button>
+                <button class="chip-btn" data-fx="x*exp(x)" data-gx="a" data-a="-0.2" data-b="0">同构函数 x·e^x</button>
+                <button class="chip-btn" data-fx="abs(x^2 - 2*x - 3)" data-gx="a" data-a="2" data-b="0">绝对值零点 |x²-2x-3|</button>
+                <button class="chip-btn" data-fx="a*sin(b*x)" data-gx="cos(x)" data-a="2" data-b="2">三角叠加 a·sin(bx)</button>
+              </div>
+            </div>
+
+            <div class="lab-options-bar">
+              <label class="toggle-item">
+                <input type="checkbox" id="lab-show-deriv" checked />
+                <span>显示导函数 <span class="math">f'(x)</span>（绿色虚线）</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="lab-show-tangent" checked />
+                <span>显示追踪点切线</span>
+              </label>
+              <div class="lab-zoom-btns">
+                <button class="mini-btn" id="lab-zoom-in">放大 +</button>
+                <button class="mini-btn" id="lab-zoom-out">缩小 −</button>
+                <button class="mini-btn" id="lab-reset-view">重置视野</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage lab-canvas-stage">
+              <canvas id="lab-canvas" aria-label="自由函数绘图画布"></canvas>
+              <div class="canvas-hud" id="lab-hud"></div>
+              <div class="canvas-hint">单指拖动追踪切点与数值；支持语法：^, sin, cos, tan, ln, log, sqrt, abs, exp, pi, e</div>
+            </div>
+
+            <div class="lab-sliders">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label for="lab-slider-a">参数 <span class="math">a</span></label>
+                  <output id="lab-val-a">1.0</output>
+                </div>
+                <input type="range" id="lab-slider-a" min="-5" max="5" step="0.1" value="1" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label for="lab-slider-b">参数 <span class="math">b</span></label>
+                  <output id="lab-val-b">0.0</output>
+                </div>
+                <input type="range" id="lab-slider-b" min="-5" max="5" step="0.1" value="0" />
+              </div>
+            </div>
+
+            <div class="lab-analysis" id="lab-analysis"></div>
+          </div>
+        </section>
+
+        <!-- 视图 4：错题本与满分复盘导出 -->
+        <section class="view-section" id="view-mistakes" hidden>
+          <header class="lab-header">
+            <h1>错题本与满分复盘</h1>
+            <p>凡是在各讲自测中做错的题目会自动收入此处；在错题本里重新做对可一键移出，还可导出完整复盘笔记保存或打印。</p>
+          </header>
+
+          <div class="mistake-summary-grid" id="mistake-summary-grid"></div>
+
+          <div class="mistake-actions-bar">
+            <button class="btn btn-primary" id="btn-export-md">导出满分复盘笔记 (.md)</button>
+            <button class="btn btn-secondary" id="btn-copy-md">一键复制复盘清单</button>
+            <span class="export-toast" id="export-toast" hidden>已复制到剪贴板</span>
+          </div>
+
+          <div id="mistakes-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 移动端底部固定导航栏 -->
+    <nav class="mobile-tabbar mobile-only" aria-label="底部导航">
+      <button class="tabbar-item" data-view="syllabus">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+          <rect x="3" y="10" width="18" height="4" rx="1"></rect>
+          <rect x="3" y="16" width="18" height="4" rx="1"></rect>
+        </svg>
+        <span>课程列表</span>
+      </button>
+      <button class="tabbar-item is-active" data-view="lesson">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span>精讲课堂</span>
+      </button>
+      <button class="tabbar-item" data-view="lab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 19c3-12 6-14 9-4s6 8 9-10"></path>
+          <line x1="2" y1="20" x2="22" y2="20"></line>
+          <line x1="4" y1="2" x2="4" y2="22"></line>
+        </svg>
+        <span>自由画板</span>
+      </button>
+      <button class="tabbar-item" data-view="mistakes">
+        <span class="tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <span class="tab-badge" id="tab-mistake-badge" hidden>0</span>
+        </span>
+        <span>错题本</span>
+      </button>
+    </nav>
+  </div>
+
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/lessons-part1.js"></script>
+  <script defer src="js/lessons-part2.js"></script>
+  <script defer src="js/lessons-part3.js"></script>
+  <script defer src="js/visualizers.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
